@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>退職あいさつガチャ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Hiragino Sans', 'Meiryo', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #fff;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .subtitle {
+            color: #888;
+            margin-bottom: 30px;
+        }
+
+        .gacha-container {
+            perspective: 1000px;
+            margin-bottom: 30px;
+        }
+
+        .gacha-ball {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ffd700 0%, #ff8c00 50%, #ff6347 100%);
+            box-shadow: 
+                0 10px 30px rgba(255, 215, 0, 0.4),
+                inset 0 -20px 40px rgba(0,0,0,0.3),
+                inset 0 20px 40px rgba(255,255,255,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+
+        .gacha-ball:hover {
+            transform: scale(1.05);
+        }
+
+        .gacha-ball::before {
+            content: '';
+            position: absolute;
+            width: 180px;
+            height: 10px;
+            background: #333;
+            border-radius: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .gacha-ball::after {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: #fff;
+            border-radius: 50%;
+            border: 5px solid #333;
+        }
+
+        .gacha-ball.spinning {
+            animation: spin 0.5s ease-in-out 3;
+        }
+
+        @keyframes spin {
+            0% { transform: rotateY(0deg) rotateX(0deg); }
+            50% { transform: rotateY(180deg) rotateX(180deg); }
+            100% { transform: rotateY(360deg) rotateX(360deg); }
+        }
+
+        .result-card {
+            background: linear-gradient(145deg, #2a2a4a, #1a1a3a);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            display: none;
+            animation: slideUp 0.5s ease;
+        }
+
+        .result-card.show {
+            display: block;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .rarity {
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 10px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .rarity.ssr {
+            background: linear-gradient(90deg, #ffd700, #ff8c00, #ffd700);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+            color: #1a1a2e;
+            text-shadow: 0 0 10px rgba(255,255,255,0.5);
+        }
+
+        .rarity.sr {
+            background: linear-gradient(90deg, #c0c0c0, #e8e8e8, #c0c0c0);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+            color: #1a1a2e;
+        }
+
+        .rarity.r {
+            background: linear-gradient(90deg, #cd7f32, #daa06d, #cd7f32);
+            color: #fff;
+        }
+
+        .rarity.n {
+            background: #555;
+            color: #fff;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .message {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            border-left: 4px solid #ffd700;
+        }
+
+        .category {
+            color: #888;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .btn {
+            background: linear-gradient(145deg, #ffd700, #ff8c00);
+            color: #1a1a2e;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(255, 215, 0, 0.5);
+        }
+
+        .stats {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-count {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .instructions {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+
+        .share-btn {
+            background: #1da1f2;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+
+        .share-btn:hover {
+            background: #0d8ed9;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎰 退職あいさつガチャ</h1>
+    <p class="subtitle">運命の退職スピーチを引き当てろ！</p>
+
+    <div class="gacha-container">
+        <div class="gacha-ball" id="gachaBall" onclick="spin()">
+        </div>
+    </div>
+
+    <p class="instructions">👆 ガチャ玉をクリック！</p>
+
+    <div class="result-card" id="resultCard">
+        <div class="rarity" id="rarity"></div>
+        <div class="message" id="message"></div>
+        <div class="category" id="category"></div>
+        <button class="share-btn" onclick="shareResult()">🐦 結果をシェア</button>
+        <button class="btn" onclick="spin()">もう一回引く！</button>
+    </div>
+
+    <div class="stats">
+        <div class="stat-item">
+            <div class="stat-count" id="totalCount">0</div>
+            <div class="stat-label">総回数</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-count ssr" id="ssrCount" style="color: #ffd700;">0</div>
+            <div class="stat-label">SSR</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-count" id="srCount" style="color: #c0c0c0;">0</div>
+            <div class="stat-label">SR</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-count" id="rCount" style="color: #cd7f32;">0</div>
+            <div class="stat-label">R</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-count" id="nCount" style="color: #888;">0</div>
+            <div class="stat-label">N</div>
+        </div>
+    </div>
+
+    <script>
+        const gachaData = {
+            SSR: [
+                { message: "皆さん、長い間お世話になりました。私が学んだことは...すべて忘れました。でも皆さんの顔は覚えてます。たぶん。", category: "記憶喪失系" },
+                { message: "この会社で過ごした○年間、毎日が輝いていました。特に給料日は。", category: "金の亡者系" },
+                { message: "退職届を出す時、手が震えました。興奮で。", category: "正直すぎ系" },
+                { message: "次の職場でも頑張ります！と言いたいところですが、次はありません。世界一周してきます。", category: "勝ち組系" },
+                { message: "この会社での経験は、私の人生において...転職サイトのプロフィールを豪華にしてくれました。", category: "現実主義系" },
+                { message: "皆さんのおかげで成長できました。体重が15kg。", category: "物理的成長系" },
+            ],
+            SR: [
+                { message: "お世話になりました。次は御社の競合他社でお会いしましょう。", category: "宣戦布告系" },
+                { message: "思い出はプライスレス。退職金はプライス。できれば多めで。", category: "カード会社系" },
+                { message: "この会社で得たものは数知れず。ストレスとか、ストレスとか、あとストレスとか。", category: "本音ダダ漏れ系" },
+                { message: "私なきあと、誰があのExcelマクロを保守するのか。それだけが心残りです。", category: "属人化の極み系" },
+                { message: "入社時に『3年で辞める若者』という記事を見て、自分は違うと思っていました。5年でした。", category: "微妙に長い系" },
+                { message: "会社のWi-Fiパスワードは墓場まで持っていきます。", category: "セキュリティ意識高い系" },
+            ],
+            R: [
+                { message: "長い間お世話になりました。まだ1年ですけど。", category: "体感時間バグ系" },
+                { message: "新天地でも頑張ります。新天地がどこかはまだ決まってませんが。", category: "見切り発車系" },
+                { message: "この会社で学んだ最も大切なこと、それはコピー機の紙詰まりの直し方です。", category: "スキルセット偏り系" },
+                { message: "最後に一つだけ言わせてください。あの自販機、もう少し安くなりませんか？", category: "最後まで庶民派系" },
+                { message: "今日が最後の出社日です。明日からは最後の有給消化日です。", category: "有給フル活用系" },
+                { message: "皆さんとの飲み会、楽しかったです。経費で落ちるやつは特に。", category: "コスパ重視系" },
+            ],
+            N: [
+                { message: "お世話になりました。", category: "シンプルイズベスト系" },
+                { message: "今までありがとうございました。元気でね。", category: "普通に良い人系" },
+                { message: "また機会があれば、よろしくお願いします。", category: "社交辞令の達人系" },
+                { message: "皆さんのご活躍をお祈りしております。", category: "お祈りメール風系" },
+                { message: "短い間でしたが、ありがとうございました。", category: "試用期間終了系" },
+                { message: "色々ありましたが、良い思い出です。", category: "含みを持たせる系" },
+            ]
+        };
+
+        let stats = { total: 0, SSR: 0, SR: 0, R: 0, N: 0 };
+        let lastResult = null;
+
+        function getRarity() {
+            const rand = Math.random() * 100;
+            if (rand < 3) return 'SSR';      // 3%
+            if (rand < 15) return 'SR';      // 12%
+            if (rand < 45) return 'R';       // 30%
+            return 'N';                       // 55%
+        }
+
+        function spin() {
+            const ball = document.getElementById('gachaBall');
+            const resultCard = document.getElementById('resultCard');
+            
+            resultCard.classList.remove('show');
+            ball.classList.remove('spinning');
+            
+            // Trigger reflow
+            void ball.offsetWidth;
+            
+            ball.classList.add('spinning');
+
+            setTimeout(() => {
+                const rarity = getRarity();
+                const items = gachaData[rarity];
+                const item = items[Math.floor(Math.random() * items.length)];
+
+                document.getElementById('rarity').className = 'rarity ' + rarity.toLowerCase();
+                document.getElementById('rarity').textContent = rarity;
+                document.getElementById('message').textContent = item.message;
+                document.getElementById('category').textContent = '【' + item.category + '】';
+
+                stats.total++;
+                stats[rarity]++;
+
+                document.getElementById('totalCount').textContent = stats.total;
+                document.getElementById('ssrCount').textContent = stats.SSR;
+                document.getElementById('srCount').textContent = stats.SR;
+                document.getElementById('rCount').textContent = stats.R;
+                document.getElementById('nCount').textContent = stats.N;
+
+                lastResult = { rarity, message: item.message, category: item.category };
+
+                resultCard.classList.add('show');
+            }, 1500);
+        }
+
+        function shareResult() {
+            if (!lastResult) return;
+            const text = `【退職あいさつガチャ】\n${lastResult.rarity}を引きました！\n\n「${lastResult.message}」\n${lastResult.category}\n\n#退職あいさつガチャ`;
+            const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+    </script>
+</body>
+</html>
