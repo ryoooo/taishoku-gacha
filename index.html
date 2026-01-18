@@ -211,6 +211,17 @@
             color: #888;
         }
 
+        .ai-notice {
+            background: rgba(255, 193, 7, 0.15);
+            border: 2px solid #ffc107;
+            color: #ffc107;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
         .instructions {
             color: #666;
             font-size: 0.9rem;
@@ -236,6 +247,7 @@
 <body>
     <h1>🎰 退職あいさつガチャ</h1>
     <p class="subtitle">運命の退職スピーチを引き当てろ！</p>
+    <div class="ai-notice">⚠️ 退職メッセージはAIによる自動生成です</div>
 
     <div class="gacha-container">
         <div class="gacha-ball" id="gachaBall" onclick="spin()">
@@ -282,24 +294,16 @@
                 { message: "この会社で過ごした○年間、毎日が輝いていました。特に給料日は。", category: "金の亡者系" },
                 { message: "退職届を出す時、手が震えました。興奮で。", category: "正直すぎ系" },
                 { message: "次の職場でも頑張ります！と言いたいところですが、次はありません。世界一周してきます。", category: "勝ち組系" },
-                { message: "この会社での経験は、私の人生において...転職サイトのプロフィールを豪華にしてくれました。", category: "現実主義系" },
-                { message: "皆さんのおかげで成長できました。体重が15kg。", category: "物理的成長系" },
+                { message: "この会社は大好きでした。会社は。部署は...ノーコメントで。", category: "選択的愛情系" },
+                { message: "会社への愛は本物です。部署への愛は...404 Not Found。", category: "エンジニア系" },
             ],
             SR: [
-                { message: "お世話になりました。次は御社の競合他社でお会いしましょう。", category: "宣戦布告系" },
-                { message: "思い出はプライスレス。退職金はプライス。できれば多めで。", category: "カード会社系" },
-                { message: "この会社で得たものは数知れず。ストレスとか、ストレスとか、あとストレスとか。", category: "本音ダダ漏れ系" },
                 { message: "私なきあと、誰があのExcelマクロを保守するのか。それだけが心残りです。", category: "属人化の極み系" },
-                { message: "入社時に『3年で辞める若者』という記事を見て、自分は違うと思っていました。5年でした。", category: "微妙に長い系" },
                 { message: "会社のWi-Fiパスワードは墓場まで持っていきます。", category: "セキュリティ意識高い系" },
             ],
             R: [
                 { message: "長い間お世話になりました。まだ1年ですけど。", category: "体感時間バグ系" },
                 { message: "新天地でも頑張ります。新天地がどこかはまだ決まってませんが。", category: "見切り発車系" },
-                { message: "この会社で学んだ最も大切なこと、それはコピー機の紙詰まりの直し方です。", category: "スキルセット偏り系" },
-                { message: "最後に一つだけ言わせてください。あの自販機、もう少し安くなりませんか？", category: "最後まで庶民派系" },
-                { message: "今日が最後の出社日です。明日からは最後の有給消化日です。", category: "有給フル活用系" },
-                { message: "皆さんとの飲み会、楽しかったです。経費で落ちるやつは特に。", category: "コスパ重視系" },
             ],
             N: [
                 { message: "お世話になりました。", category: "シンプルイズベスト系" },
